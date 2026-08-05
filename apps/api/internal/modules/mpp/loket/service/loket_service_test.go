@@ -17,6 +17,7 @@ type mockLoketRepo struct {
 	getServingSessionByIDFn func(ctx context.Context, id string) (*domain.ServingSession, error)
 	finishServingSessionFn  func(ctx context.Context, id, outcome string) error
 	updateLoketIdleFn       func(ctx context.Context, id string) error
+	getActiveCallsFn        func(ctx context.Context) ([]*dto.ActiveCall, error)
 }
 
 func (m *mockLoketRepo) GetLoketByID(ctx context.Context, id string) (*domain.Loket, error) {
@@ -54,6 +55,12 @@ func (m *mockLoketRepo) UpdateLoketIdle(ctx context.Context, id string) error {
 		return m.updateLoketIdleFn(ctx, id)
 	}
 	return nil
+}
+func (m *mockLoketRepo) GetActiveCalls(ctx context.Context) ([]*dto.ActiveCall, error) {
+	if m.getActiveCallsFn != nil {
+		return m.getActiveCallsFn(ctx)
+	}
+	return nil, nil
 }
 
 type mockAntrianRepo struct {
@@ -180,5 +187,27 @@ func TestFinish_Success(t *testing.T) {
 	err := svc.Finish(ctx, req)
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
+	}
+}
+
+func TestGetActiveCalls_Success(t *testing.T) {
+	ctx := context.Background()
+	loketRepo := &mockLoketRepo{
+		getActiveCallsFn: func(ctx context.Context) ([]*dto.ActiveCall, error) {
+			return []*dto.ActiveCall{
+				{
+					AntrianID: "a1",
+					Nomor:     "A-001",
+				},
+			}, nil
+		},
+	}
+	svc := NewLoketService(loketRepo, nil)
+	calls, err := svc.GetActiveCalls(ctx)
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+	if len(calls) != 1 || calls[0].Nomor != "A-001" {
+		t.Fatalf("expected A-001, got %v", calls)
 	}
 }

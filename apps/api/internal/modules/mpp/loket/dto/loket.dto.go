@@ -23,3 +23,12 @@ type FinishRequest struct {
 	Outcome         string  `json:"outcome" binding:"required,oneof=DONE HOLD TRANSFERRED"`
 	TargetLayananID *string `json:"target_layanan_id,omitempty"` // Required if Outcome == TRANSFERRED
 }
+
+// ActiveCall represents a currently serving antrian for display
+type ActiveCall struct {
+	AntrianID string    `json:"antrian_id"`
+	Nomor     string    `json:"nomor"`
+	LoketID   string    `json:"loket_id"`
+	LoketName string    `json:"loket_name"`
+	CalledAt  time.Time `json:"called_at"`
+}

@@ -16,6 +16,7 @@ type LoketRepository interface {
 	GetServingSessionByID(ctx context.Context, id string) (*domain.ServingSession, error)
 	FinishServingSession(ctx context.Context, id, outcome string) error
 	UpdateLoketIdle(ctx context.Context, id string) error
+	GetActiveCalls(ctx context.Context) ([]*dto.ActiveCall, error)
 }
 
 type AntrianRepository interface {
@@ -128,4 +129,9 @@ func (s *LoketService) Finish(ctx context.Context, req dto.FinishRequest) error 
 	}
 
 	return nil
+}
+
+// GetActiveCalls retrieves active calls for display
+func (s *LoketService) GetActiveCalls(ctx context.Context) ([]*dto.ActiveCall, error) {
+	return s.loketRepo.GetActiveCalls(ctx)
 }

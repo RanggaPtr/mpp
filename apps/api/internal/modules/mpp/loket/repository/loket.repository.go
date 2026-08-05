@@ -113,3 +113,30 @@ func (r *LoketRepository) UpdateLoketIdle(ctx context.Context, id string) error 
 	_, err := r.db.Exec(ctx, query, id)
 	return err
 }
+
+// GetActiveCalls retrieves currently serving antrians (for display)
+func (r *LoketRepository) GetActiveCalls(ctx context.Context) ([]*dto.ActiveCall, error) {
+	query := `
+		SELECT a.id, a.nomor, a.loket_id, l.name, a.called_at
+		FROM mpp.antrian a
+		JOIN mpp.loket l ON a.loket_id = l.id
+		WHERE a.status = 'SERVING' AND a.deleted_at IS NULL
+		ORDER BY a.called_at DESC
+		LIMIT 10
+	`
+	rows, err := r.db.Query(ctx, query)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var calls []*dto.ActiveCall
+	for rows.Next() {
+		var c dto.ActiveCall
+		if err := rows.Scan(&c.AntrianID, &c.Nomor, &c.LoketID, &c.LoketName, &c.CalledAt); err != nil {
+			return nil, err
+		}
+		calls = append(calls, &c)
+	}
+	return calls, nil
+}

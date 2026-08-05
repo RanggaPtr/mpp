@@ -63,3 +63,13 @@ func (h *LoketHandler) Finish(c *gin.Context) {
 
 	response.Success(c, http.StatusOK, "Serving session finished successfully", nil)
 }
+
+// GetActiveCalls handles GET /mpp/v1/loket/active-calls
+func (h *LoketHandler) GetActiveCalls(c *gin.Context) {
+	resp, err := h.service.GetActiveCalls(c.Request.Context())
+	if err != nil {
+		response.Error(c, http.StatusInternalServerError, "Failed to retrieve active calls", err.Error())
+		return
+	}
+	response.Success(c, http.StatusOK, "Successfully retrieved active calls", resp)
+}

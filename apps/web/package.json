@@ -62,6 +62,7 @@
     "react-hook-form": "^7.75.0",
     "react-phone-number-input": "^3.4.16",
     "react-player": "^3.4.0",
+    "react-qr-code": "^2.2.0",
     "simplebar-react": "^3.3.2",
     "yet-another-react-lightbox": "^3.32.0",
     "zod": "^4.4.3"
