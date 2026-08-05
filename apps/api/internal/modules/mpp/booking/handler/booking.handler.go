@@ -5,17 +5,20 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	antrianDomain "github.com/ndollem/mpp/apps/api/internal/modules/mpp/antrian/domain"
+	antrianService "github.com/ndollem/mpp/apps/api/internal/modules/mpp/antrian/service"
 	"github.com/ndollem/mpp/apps/api/internal/modules/mpp/booking/dto"
 	"github.com/ndollem/mpp/apps/api/internal/modules/mpp/booking/service"
 	"github.com/ndollem/mpp/apps/api/internal/shared/response"
 )
 
 type BookingHandler struct {
-	service *service.BookingService
+	service        *service.BookingService
+	antrianService *antrianService.AntrianService
 }
 
-func NewBookingHandler(service *service.BookingService) *BookingHandler {
-	return &BookingHandler{service: service}
+func NewBookingHandler(service *service.BookingService, antrianService *antrianService.AntrianService) *BookingHandler {
+	return &BookingHandler{service: service, antrianService: antrianService}
 }
 
 // CreateBooking handles POST /mpp/v1/booking
@@ -119,6 +122,31 @@ func (h *BookingHandler) CheckIn(c *gin.Context) {
 		}
 		response.Error(c, status, "Check-in failed", err.Error())
 		return
+	}
+
+	// BR-10 part 2: Generate Queue Number after Check-in
+	// We need pemohon_id, instansi_id, layanan_id.
+	// Oh wait, h.service.CheckIn returns CheckInResponse. We need to pass the booking details from CheckIn.
+	// We can update CheckInResponse in the service to include PemohonID, InstansiID, JenisLayananID.
+	
+	// Let's assume CheckInResponse has them, or we call GetBooking. Let's get the booking directly.
+	// To avoid changing service signature too much right now, I'll update CheckInResponse later or just fetch it here.
+	booking, err := h.service.GetBooking(c.Request.Context(), resp.BookingID)
+	if err == nil && booking != nil && h.antrianService != nil {
+		antrianResp, antrianErr := h.antrianService.GenerateNomorAntrian(
+			c.Request.Context(), 
+			&booking.ID, 
+			booking.PemohonID, 
+			booking.InstansiID, 
+			booking.JenisLayananID, 
+			antrianDomain.SourceBooking,
+		)
+		if antrianErr == nil && antrianResp != nil {
+			resp.AntrianID = antrianResp.AntrianID
+			resp.NomorAntrian = antrianResp.Nomor
+			resp.InstansiID = antrianResp.InstansiID
+			resp.JenisLayananID = antrianResp.JenisLayananID
+		}
 	}
 
 	response.Success(c, http.StatusOK, "Check-in successful", resp)

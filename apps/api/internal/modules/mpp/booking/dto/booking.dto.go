@@ -54,7 +54,11 @@ type CheckInRequest struct {
 
 // CheckInResponse represents response for successful check-in
 type CheckInResponse struct {
-	BookingID string `json:"booking_id"`
-	Status    string `json:"status"`
-	Message   string `json:"message"`
+	BookingID      string `json:"booking_id"`
+	Status         string `json:"status"`
+	Message        string `json:"message"`
+	AntrianID      string `json:"antrian_id,omitempty"`
+	NomorAntrian   string `json:"nomor_antrian,omitempty"`
+	InstansiID     string `json:"instansi_id,omitempty"`
+	JenisLayananID string `json:"jenis_layanan_id,omitempty"`
 }

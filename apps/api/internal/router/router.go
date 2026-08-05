@@ -22,8 +22,9 @@ import (
 	"github.com/ndollem/mpp/apps/api/internal/shared/authz"
 	sharedRedis "github.com/ndollem/mpp/apps/api/internal/shared/redis"
 
-	"github.com/ndollem/mpp/apps/api/internal/modules/mpp/catalog"
 	"github.com/ndollem/mpp/apps/api/internal/modules/mpp/booking"
+	"github.com/ndollem/mpp/apps/api/internal/modules/mpp/catalog"
+	"github.com/ndollem/mpp/apps/api/internal/modules/mpp/antrian"
 
 	pkgfirebase "github.com/ndollem/mpp/apps/api/pkg/firebase"
 	"github.com/ndollem/mpp/apps/api/pkg/logger"
@@ -216,7 +217,9 @@ func Setup(router *gin.Engine, db *pgxpool.Pool, cfg *config.Config) {
 		catalogModule := catalog.Initialize(db)
 		catalogModule.SetupRoutes(mppV1)
 
-		bookingModule := booking.Initialize(db)
+		antrianModule := antrian.Initialize(db, redisClient)
+
+		bookingModule := booking.Initialize(db, antrianModule.Service)
 		bookingModule.SetupRoutes(mppV1)
 	}
 

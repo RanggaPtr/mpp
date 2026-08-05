@@ -1,0 +1,32 @@
+package repository
+
+import (
+	"context"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/ndollem/mpp/apps/api/internal/modules/mpp/antrian/domain"
+)
+
+type AntrianRepository struct {
+	db *pgxpool.Pool
+}
+
+func NewAntrianRepository(db *pgxpool.Pool) *AntrianRepository {
+	return &AntrianRepository{db: db}
+}
+
+// Create inserts a new antrian record
+func (r *AntrianRepository) Create(ctx context.Context, a *domain.Antrian) error {
+	query := `
+		INSERT INTO mpp.antrian (
+			booking_id, pemohon_id, instansi_id, jenis_layanan_id,
+			nomor, nomor_seq, queue_date, source, status, queued_at
+		) VALUES (
+			$1, $2, $3, $4, $5, $6, $7, $8, $9, NOW()
+		) RETURNING id, queued_at, created_at, updated_at
+	`
+	return r.db.QueryRow(ctx, query,
+		a.BookingID, a.PemohonID, a.InstansiID, a.JenisLayananID,
+		a.Nomor, a.NomorSeq, a.QueueDate, a.Source, a.Status,
+	).Scan(&a.ID, &a.QueuedAt, &a.CreatedAt, &a.UpdatedAt)
+}

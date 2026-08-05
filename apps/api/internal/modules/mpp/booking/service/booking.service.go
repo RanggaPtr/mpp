@@ -245,6 +245,11 @@ func (s *BookingService) CheckAvailability(ctx context.Context, instansiID, laya
 	}, nil
 }
 
+// GetBooking retrieves a booking by ID
+func (s *BookingService) GetBooking(ctx context.Context, id string) (*domain.Booking, error) {
+	return s.bookingRepo.GetByID(ctx, id)
+}
+
 // GenerateQRToken generates or retrieves a valid QR token for a booking
 func (s *BookingService) GenerateQRToken(ctx context.Context, bookingID string) (*dto.GenerateQRResponse, error) {
 	// 1. Get Booking
