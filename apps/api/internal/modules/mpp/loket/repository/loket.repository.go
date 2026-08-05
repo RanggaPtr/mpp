@@ -8,6 +8,7 @@ import (
 
 	antrianDomain "github.com/ndollem/mpp/apps/api/internal/modules/mpp/antrian/domain"
 	"github.com/ndollem/mpp/apps/api/internal/modules/mpp/loket/domain"
+	"github.com/ndollem/mpp/apps/api/internal/modules/mpp/loket/dto"
 )
 
 type LoketRepository struct {

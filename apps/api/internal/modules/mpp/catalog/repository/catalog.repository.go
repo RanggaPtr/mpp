@@ -91,11 +91,13 @@ func (r *CatalogRepository) ListLayananByInstansi(ctx context.Context, instansiI
 	for rows.Next() {
 		var jl domain.JenisLayanan
 		var sd domain.SyaratDokumen
-		var sdID *string
+		var sdID, sdJenisLayananID, sdName, sdNotes *string
+		var sdIsRequired *bool
+		var sdSort *int
 
 		err := rows.Scan(
 			&jl.ID, &jl.InstansiID, &jl.Name, &jl.Description, &jl.EstimasiDurasiMenit, &jl.RequiresFoVerification, &jl.IsActive,
-			&sdID, &sd.JenisLayananID, &sd.Name, &sd.IsRequired, &sd.Notes, &sd.Sort,
+			&sdID, &sdJenisLayananID, &sdName, &sdIsRequired, &sdNotes, &sdSort,
 		)
 		if err != nil {
 			return nil, err
@@ -109,6 +111,11 @@ func (r *CatalogRepository) ListLayananByInstansi(ctx context.Context, instansiI
 
 		if sdID != nil {
 			sd.ID = *sdID
+			if sdJenisLayananID != nil { sd.JenisLayananID = *sdJenisLayananID }
+			if sdName != nil { sd.Name = *sdName }
+			if sdIsRequired != nil { sd.IsRequired = *sdIsRequired }
+			if sdNotes != nil { sd.Notes = sdNotes }
+			if sdSort != nil { sd.Sort = *sdSort }
 			layananMap[jl.ID].SyaratDokumen = append(layananMap[jl.ID].SyaratDokumen, sd)
 		}
 	}

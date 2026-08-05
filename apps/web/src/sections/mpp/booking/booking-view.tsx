@@ -14,7 +14,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import CircularProgress from '@mui/material/CircularProgress';
 
-import { api } from 'src/lib/api';
+import { api } from 'src/lib/mpp-api';
 
 // ----------------------------------------------------------------------
 
@@ -40,7 +40,7 @@ export function BookingView() {
   useEffect(() => {
     const fetchInstansis = async () => {
       try {
-        const res: any = await api.get('catalog/instansi').json();
+        const res: any = await api.get('instansi').json();
         if (res.data) setInstansis(res.data);
       } catch (err) {
         console.error('Failed to load instansi', err);
@@ -57,7 +57,7 @@ export function BookingView() {
     }
     const fetchLayanans = async () => {
       try {
-        const res: any = await api.get(`catalog/instansi/${formData.instansi_id}/layanan`).json();
+        const res: any = await api.get(`instansi/${formData.instansi_id}/layanan`).json();
         if (res.data) setLayanans(res.data);
       } catch (err) {
         console.error('Failed to load layanan', err);

@@ -11,7 +11,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import CircularProgress from '@mui/material/CircularProgress';
 
-import { api } from 'src/lib/api';
+import { api } from 'src/lib/mpp-api';
 
 // ----------------------------------------------------------------------
 
@@ -31,7 +31,7 @@ export function KioskView() {
 
     try {
       const response: any = await api
-        .post('booking/checkin', {
+        .post('kiosk/checkin', {
           json: { qr_token: token.trim() },
         })
         .json();

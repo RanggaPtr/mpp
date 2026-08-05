@@ -8,7 +8,7 @@ import Grid from '@mui/material/Grid';
 import Alert from '@mui/material/Alert';
 import Typography from '@mui/material/Typography';
 
-import { api } from 'src/lib/api';
+import { api } from 'src/lib/mpp-api';
 
 // ----------------------------------------------------------------------
 
