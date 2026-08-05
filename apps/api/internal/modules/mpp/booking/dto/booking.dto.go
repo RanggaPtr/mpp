@@ -39,3 +39,22 @@ type AvailabilityResponse struct {
 	Sisa           int    `json:"sisa"`
 	Available      bool   `json:"available"`
 }
+
+// GenerateQRResponse represents response for POST /mpp/v1/booking/:id/qr
+type GenerateQRResponse struct {
+	ID          string `json:"id"`
+	QRToken     string `json:"qr_token"`
+	QRExpiresAt string `json:"qr_expires_at"`
+}
+
+// CheckInRequest represents request body for POST /mpp/v1/kiosk/check-in
+type CheckInRequest struct {
+	QRToken string `json:"qr_token" binding:"required"`
+}
+
+// CheckInResponse represents response for successful check-in
+type CheckInResponse struct {
+	BookingID string `json:"booking_id"`
+	Status    string `json:"status"`
+	Message   string `json:"message"`
+}

@@ -83,3 +83,43 @@ func (h *BookingHandler) CheckAvailability(c *gin.Context) {
 
 	response.Success(c, http.StatusOK, "Successfully checked availability", resp)
 }
+
+// GenerateQRToken handles POST /mpp/v1/booking/:id/qr
+func (h *BookingHandler) GenerateQRToken(c *gin.Context) {
+	id := c.Param("id")
+
+	resp, err := h.service.GenerateQRToken(c.Request.Context(), id)
+	if err != nil {
+		if err.Error() == "booking not found" || err.Error() == "only BOOKED status can generate QR token" || err.Error() == "cannot generate token for past booking date" {
+			response.Error(c, http.StatusBadRequest, "Failed to generate QR token", err.Error())
+			return
+		}
+		response.Error(c, http.StatusInternalServerError, "Failed to generate QR token", err.Error())
+		return
+	}
+
+	response.Success(c, http.StatusOK, "QR token generated successfully", resp)
+}
+
+// CheckIn handles POST /mpp/v1/kiosk/checkin
+func (h *BookingHandler) CheckIn(c *gin.Context) {
+	var req dto.CheckInRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.Error(c, http.StatusBadRequest, "Invalid request payload", err.Error())
+		return
+	}
+
+	resp, err := h.service.CheckIn(c.Request.Context(), req.QRToken)
+	if err != nil {
+		status := http.StatusBadRequest
+		if err.Error() == "invalid QR token" || err.Error() == "token expired" || err.Error() == "token already used or booking is not valid for check-in" || err.Error() == "check-in is only allowed on the scheduled date" {
+			status = http.StatusBadRequest
+		} else {
+			status = http.StatusInternalServerError
+		}
+		response.Error(c, status, "Check-in failed", err.Error())
+		return
+	}
+
+	response.Success(c, http.StatusOK, "Check-in successful", resp)
+}

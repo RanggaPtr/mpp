@@ -46,5 +46,11 @@ func (m *BookingModule) SetupRoutes(router *gin.RouterGroup) {
 		booking.POST("", m.Handler.CreateBooking)
 		booking.GET("/:id", m.Handler.GetBooking)
 		booking.POST("/:id/cancel", m.Handler.CancelBooking)
+		booking.POST("/:id/qr", m.Handler.GenerateQRToken)
+	}
+
+	kiosk := router.Group("/kiosk")
+	{
+		kiosk.POST("/checkin", m.Handler.CheckIn)
 	}
 }
