@@ -1,0 +1,42 @@
+package handler
+
+import (
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+
+	"github.com/ndollem/mpp/apps/api/internal/modules/mpp/loket/dto"
+	"github.com/ndollem/mpp/apps/api/internal/modules/mpp/loket/service"
+	"github.com/ndollem/mpp/apps/api/internal/shared/response"
+)
+
+type LoketHandler struct {
+	service *service.LoketService
+}
+
+func NewLoketHandler(service *service.LoketService) *LoketHandler {
+	return &LoketHandler{service: service}
+}
+
+// CallNext handles POST /mpp/v1/loket/call
+func (h *LoketHandler) CallNext(c *gin.Context) {
+	var req dto.CallNextRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.Error(c, http.StatusBadRequest, "Invalid request payload", err.Error())
+		return
+	}
+
+	resp, err := h.service.CallNext(c.Request.Context(), req.LoketID)
+	if err != nil {
+		status := http.StatusBadRequest
+		if err.Error() == "no one is waiting" || err.Error() == "loket not found or inactive" {
+			status = http.StatusBadRequest
+		} else {
+			status = http.StatusInternalServerError
+		}
+		response.Error(c, status, "Failed to call next antrian", err.Error())
+		return
+	}
+
+	response.Success(c, http.StatusOK, "Successfully called next antrian", resp)
+}

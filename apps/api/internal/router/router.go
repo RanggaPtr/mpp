@@ -22,9 +22,10 @@ import (
 	"github.com/ndollem/mpp/apps/api/internal/shared/authz"
 	sharedRedis "github.com/ndollem/mpp/apps/api/internal/shared/redis"
 
+	"github.com/ndollem/mpp/apps/api/internal/modules/mpp/antrian"
 	"github.com/ndollem/mpp/apps/api/internal/modules/mpp/booking"
 	"github.com/ndollem/mpp/apps/api/internal/modules/mpp/catalog"
-	"github.com/ndollem/mpp/apps/api/internal/modules/mpp/antrian"
+	"github.com/ndollem/mpp/apps/api/internal/modules/mpp/loket"
 
 	pkgfirebase "github.com/ndollem/mpp/apps/api/pkg/firebase"
 	"github.com/ndollem/mpp/apps/api/pkg/logger"
@@ -221,6 +222,9 @@ func Setup(router *gin.Engine, db *pgxpool.Pool, cfg *config.Config) {
 
 		bookingModule := booking.Initialize(db, antrianModule.Service)
 		bookingModule.SetupRoutes(mppV1)
+
+		loketModule := loket.Initialize(db)
+		loketModule.SetupRoutes(mppV1)
 	}
 
 	log.Info("Routes setup completed", zap.Int("routes", len(router.Routes())))

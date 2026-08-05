@@ -30,3 +30,18 @@ func (r *AntrianRepository) Create(ctx context.Context, a *domain.Antrian) error
 		a.Nomor, a.NomorSeq, a.QueueDate, a.Source, a.Status,
 	).Scan(&a.ID, &a.QueuedAt, &a.CreatedAt, &a.UpdatedAt)
 }
+
+// UpdateStatusCall updates antrian status to SERVING, increments call_count and sets called_at and loket_id
+func (r *AntrianRepository) UpdateStatusCall(ctx context.Context, id string, loketID string) error {
+	query := `
+		UPDATE mpp.antrian
+		SET status = 'SERVING', 
+		    call_count = call_count + 1, 
+		    called_at = NOW(), 
+		    loket_id = $2, 
+		    updated_at = NOW()
+		WHERE id = $1 AND deleted_at IS NULL
+	`
+	_, err := r.db.Exec(ctx, query, id, loketID)
+	return err
+}
