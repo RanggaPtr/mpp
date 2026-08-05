@@ -22,6 +22,9 @@ import (
 	"github.com/ndollem/mpp/apps/api/internal/shared/authz"
 	sharedRedis "github.com/ndollem/mpp/apps/api/internal/shared/redis"
 
+	"github.com/ndollem/mpp/apps/api/internal/modules/mpp/catalog"
+	"github.com/ndollem/mpp/apps/api/internal/modules/mpp/booking"
+
 	pkgfirebase "github.com/ndollem/mpp/apps/api/pkg/firebase"
 	"github.com/ndollem/mpp/apps/api/pkg/logger"
 
@@ -206,6 +209,16 @@ func Setup(router *gin.Engine, db *pgxpool.Pool, cfg *config.Config) {
 	// mount under /core/v1.
 	auditModule := audit.Initialize(db)
 	auditModule.SetupRoutes(coreV1)
+
+	// MPP v1 routes
+	mppV1 := router.Group("/mpp/v1")
+	{
+		catalogModule := catalog.Initialize(db)
+		catalogModule.SetupRoutes(mppV1)
+
+		bookingModule := booking.Initialize(db)
+		bookingModule.SetupRoutes(mppV1)
+	}
 
 	log.Info("Routes setup completed", zap.Int("routes", len(router.Routes())))
 }
