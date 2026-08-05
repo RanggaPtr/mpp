@@ -71,3 +71,45 @@ func (r *LoketRepository) CreateServingSession(ctx context.Context, session *dom
 	`
 	return r.db.QueryRow(ctx, query, session.AntrianID, session.LoketID).Scan(&session.ID, &session.StartedAt, &session.CreatedAt)
 }
+
+// GetServingSessionByID retrieves a serving session by ID
+func (r *LoketRepository) GetServingSessionByID(ctx context.Context, id string) (*domain.ServingSession, error) {
+	query := `
+		SELECT id, antrian_id, loket_id, started_at, ended_at, outcome, created_at
+		FROM mpp.serving_session
+		WHERE id = $1
+	`
+	var s domain.ServingSession
+	err := r.db.QueryRow(ctx, query, id).Scan(
+		&s.ID, &s.AntrianID, &s.LoketID, &s.StartedAt, &s.EndedAt, &s.Outcome, &s.CreatedAt,
+	)
+	if err != nil {
+		if err == pgx.ErrNoRows {
+			return nil, nil
+		}
+		return nil, err
+	}
+	return &s, nil
+}
+
+// FinishServingSession sets ended_at and outcome for a session
+func (r *LoketRepository) FinishServingSession(ctx context.Context, id, outcome string) error {
+	query := `
+		UPDATE mpp.serving_session
+		SET ended_at = NOW(), outcome = $2
+		WHERE id = $1 AND ended_at IS NULL
+	`
+	_, err := r.db.Exec(ctx, query, id, outcome)
+	return err
+}
+
+// UpdateLoketIdle updates the last_idle_at timestamp for a loket
+func (r *LoketRepository) UpdateLoketIdle(ctx context.Context, id string) error {
+	query := `
+		UPDATE mpp.loket
+		SET last_idle_at = NOW(), updated_at = NOW()
+		WHERE id = $1 AND deleted_at IS NULL
+	`
+	_, err := r.db.Exec(ctx, query, id)
+	return err
+}

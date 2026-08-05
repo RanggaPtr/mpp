@@ -16,3 +16,10 @@ type CallResponse struct {
 	LoketID    string    `json:"loket_id"`
 	CalledAt   time.Time `json:"called_at"`
 }
+
+// FinishRequest represents request body for POST /mpp/v1/loket/finish
+type FinishRequest struct {
+	SessionID       string  `json:"session_id" binding:"required,uuid"`
+	Outcome         string  `json:"outcome" binding:"required,oneof=DONE HOLD TRANSFERRED"`
+	TargetLayananID *string `json:"target_layanan_id,omitempty"` // Required if Outcome == TRANSFERRED
+}

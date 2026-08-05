@@ -36,5 +36,6 @@ func (m *LoketModule) SetupRoutes(router *gin.RouterGroup) {
 	loket := router.Group("/loket")
 	{
 		loket.POST("/call", m.Handler.CallNext)
+		loket.POST("/finish", m.Handler.Finish)
 	}
 }

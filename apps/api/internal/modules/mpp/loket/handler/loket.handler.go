@@ -40,3 +40,26 @@ func (h *LoketHandler) CallNext(c *gin.Context) {
 
 	response.Success(c, http.StatusOK, "Successfully called next antrian", resp)
 }
+
+// Finish handles POST /mpp/v1/loket/finish
+func (h *LoketHandler) Finish(c *gin.Context) {
+	var req dto.FinishRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.Error(c, http.StatusBadRequest, "Invalid request payload", err.Error())
+		return
+	}
+
+	err := h.service.Finish(c.Request.Context(), req)
+	if err != nil {
+		status := http.StatusBadRequest
+		if err.Error() == "serving session not found" || err.Error() == "session is already finished" || err.Error() == "invalid outcome" {
+			status = http.StatusBadRequest
+		} else {
+			status = http.StatusInternalServerError
+		}
+		response.Error(c, status, "Failed to finish serving session", err.Error())
+		return
+	}
+
+	response.Success(c, http.StatusOK, "Serving session finished successfully", nil)
+}

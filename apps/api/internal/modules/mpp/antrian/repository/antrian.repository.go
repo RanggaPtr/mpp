@@ -45,3 +45,16 @@ func (r *AntrianRepository) UpdateStatusCall(ctx context.Context, id string, lok
 	_, err := r.db.Exec(ctx, query, id, loketID)
 	return err
 }
+
+// UpdateStatusDone updates antrian status to DONE, HOLD, or TRANSFERRED
+func (r *AntrianRepository) UpdateStatusDone(ctx context.Context, id, status string) error {
+	query := `
+		UPDATE mpp.antrian
+		SET status = $2, 
+		    done_at = CASE WHEN $2 = 'DONE' THEN NOW() ELSE NULL END, 
+		    updated_at = NOW()
+		WHERE id = $1 AND deleted_at IS NULL
+	`
+	_, err := r.db.Exec(ctx, query, id, status)
+	return err
+}

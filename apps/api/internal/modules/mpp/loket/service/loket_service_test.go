@@ -7,12 +7,16 @@ import (
 
 	antrianDomain "github.com/ndollem/mpp/apps/api/internal/modules/mpp/antrian/domain"
 	"github.com/ndollem/mpp/apps/api/internal/modules/mpp/loket/domain"
+	"github.com/ndollem/mpp/apps/api/internal/modules/mpp/loket/dto"
 )
 
 type mockLoketRepo struct {
 	getLoketByIDFn         func(ctx context.Context, id string) (*domain.Loket, error)
 	getNextAntrianFn       func(ctx context.Context, instansiID string) (*antrianDomain.Antrian, error)
 	createServingSessionFn func(ctx context.Context, session *domain.ServingSession) error
+	getServingSessionByIDFn func(ctx context.Context, id string) (*domain.ServingSession, error)
+	finishServingSessionFn  func(ctx context.Context, id, outcome string) error
+	updateLoketIdleFn       func(ctx context.Context, id string) error
 }
 
 func (m *mockLoketRepo) GetLoketByID(ctx context.Context, id string) (*domain.Loket, error) {
@@ -33,14 +37,39 @@ func (m *mockLoketRepo) CreateServingSession(ctx context.Context, session *domai
 	}
 	return nil
 }
+func (m *mockLoketRepo) GetServingSessionByID(ctx context.Context, id string) (*domain.ServingSession, error) {
+	if m.getServingSessionByIDFn != nil {
+		return m.getServingSessionByIDFn(ctx, id)
+	}
+	return nil, nil
+}
+func (m *mockLoketRepo) FinishServingSession(ctx context.Context, id, outcome string) error {
+	if m.finishServingSessionFn != nil {
+		return m.finishServingSessionFn(ctx, id, outcome)
+	}
+	return nil
+}
+func (m *mockLoketRepo) UpdateLoketIdle(ctx context.Context, id string) error {
+	if m.updateLoketIdleFn != nil {
+		return m.updateLoketIdleFn(ctx, id)
+	}
+	return nil
+}
 
 type mockAntrianRepo struct {
 	updateStatusCallFn func(ctx context.Context, id string, loketID string) error
+	updateStatusDoneFn func(ctx context.Context, id, status string) error
 }
 
 func (m *mockAntrianRepo) UpdateStatusCall(ctx context.Context, id string, loketID string) error {
 	if m.updateStatusCallFn != nil {
 		return m.updateStatusCallFn(ctx, id, loketID)
+	}
+	return nil
+}
+func (m *mockAntrianRepo) UpdateStatusDone(ctx context.Context, id, status string) error {
+	if m.updateStatusDoneFn != nil {
+		return m.updateStatusDoneFn(ctx, id, status)
 	}
 	return nil
 }
@@ -112,5 +141,44 @@ func TestCallNext_NoOneWaiting(t *testing.T) {
 	_, err := svc.CallNext(ctx, "loket-1")
 	if err == nil || err.Error() != "no one is waiting" {
 		t.Fatalf("expected no one is waiting error, got %v", err)
+	}
+}
+
+func TestFinish_Success(t *testing.T) {
+	ctx := context.Background()
+
+	loketRepo := &mockLoketRepo{
+		getServingSessionByIDFn: func(ctx context.Context, id string) (*domain.ServingSession, error) {
+			return &domain.ServingSession{
+				ID:        id,
+				AntrianID: "antrian-1",
+				LoketID:   "loket-1",
+				StartedAt: time.Now(),
+			}, nil
+		},
+		finishServingSessionFn: func(ctx context.Context, id, outcome string) error {
+			return nil
+		},
+		updateLoketIdleFn: func(ctx context.Context, id string) error {
+			return nil
+		},
+	}
+
+	antrianRepo := &mockAntrianRepo{
+		updateStatusDoneFn: func(ctx context.Context, id, status string) error {
+			return nil
+		},
+	}
+
+	svc := NewLoketService(loketRepo, antrianRepo)
+
+	req := dto.FinishRequest{
+		SessionID: "session-1",
+		Outcome:   "DONE",
+	}
+
+	err := svc.Finish(ctx, req)
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
 	}
 }
